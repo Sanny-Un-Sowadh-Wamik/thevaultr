@@ -13,7 +13,7 @@ import type { Bill, BudgetCat } from '@/lib/types';
 const urgency = (d: number) =>
   d <= 3 ? { bg: 'var(--red-bg)', c: 'var(--red)' } : d <= 6 ? { bg: 'var(--orange-bg)', c: 'var(--orange)' } : { bg: 'var(--s2)', c: 'var(--t2)' };
 
-export function BillsScreen() {
+export function BillsScreen({ embedded = false }: { embedded?: boolean } = {}) {
   const { bills, toggleBillPaid, addBill, tier, pushToast, budgets, setBudgetGoal } = useVaultr();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<BudgetCat | null>(null);
@@ -33,9 +33,9 @@ export function BillsScreen() {
   };
 
   return (
-    <div className="screen-pad">
+    <div className={embedded ? '' : 'screen-pad'}>
       <div className="scr-head">
-        <span className="scr-title">{t('Bills')}</span>
+        {embedded ? <span style={{ flex: 1 }} /> : <span className="scr-title">{t('Bills')}</span>}
         <button className="icon-btn accent" onClick={onAddClick} aria-label="Add bill"><Plus size={18} /></button>
       </div>
 

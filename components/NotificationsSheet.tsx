@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { X, Bell, Coins, AlertTriangle, Tag, ShieldCheck, Crown } from 'lucide-react';
 import { useVaultr } from '@/lib/store';
 import { Portal } from '@/components/Portal';
+import { coinStr } from '@/components/ui';
 import { money } from '@/lib/i18n';
 
 interface Notif { id: string; icon: React.ReactNode; tint: string; title: string; body: string; time: string; }
@@ -18,7 +19,7 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
 
   const items: Notif[] = [];
   if (nextBill) items.push({ id: 'n-bill', icon: <Bell size={15} />, tint: 'var(--c-orange)', title: `${nextBill.name} due soon`, body: `${money(nextBill.amount, { cents: true })} due in ${nextBill.daysUntil} days`, time: '2h' });
-  items.push({ id: 'n-coins', icon: <Coins size={15} />, tint: 'var(--c-lime)', title: 'Coins update', body: toPremium > 0 ? `${toPremium.toLocaleString()} coins to a free Premium month` : 'You can redeem Premium now 🎉', time: '5h' });
+  items.push({ id: 'n-coins', icon: <Coins size={15} />, tint: 'var(--c-lime)', title: 'Coins update', body: toPremium > 0 ? `${coinStr(toPremium)} coins to a free Premium month` : 'You can redeem Premium now 🎉', time: '5h' });
   if (over) items.push({ id: 'n-over', icon: <AlertTriangle size={15} />, tint: 'var(--c-red)', title: 'Overspending alert', body: `${over.name} is ${money(over.spent - over.budget)} over budget`, time: '1d' });
   items.push({ id: 'n-deal', icon: <Tag size={15} />, tint: 'var(--c-teal)', title: 'New cashback', body: tier === 'premium' ? 'Crocs jumped to 14% on Cashrewards' : 'Go Premium to unlock AI-picked cashback', time: '1d' });
   if (tier !== 'premium') items.push({ id: 'n-prem', icon: <Crown size={15} />, tint: 'var(--c-purple)', title: 'Premium perk', body: 'Subscribers earn 2× coins on every ad', time: '2d' });

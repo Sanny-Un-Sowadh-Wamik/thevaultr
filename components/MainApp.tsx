@@ -6,8 +6,8 @@ import { BottomNav, type TabId } from '@/components/BottomNav';
 import { Toasts } from '@/components/Toasts';
 import { WatchAdModal } from '@/components/WatchAdModal';
 import { HomeScreen } from '@/components/screens/HomeScreen';
-import { TransactionsScreen } from '@/components/screens/TransactionsScreen';
-import { BillsScreen } from '@/components/screens/BillsScreen';
+import { SpendScreen } from '@/components/screens/SpendScreen';
+import { CreditScreen } from '@/components/screens/CreditScreen';
 import { RewardsScreen } from '@/components/screens/RewardsScreen';
 import { CoachScreen } from '@/components/screens/CoachScreen';
 import { SettingsScreen } from '@/components/screens/SettingsScreen';
@@ -89,9 +89,9 @@ export function MainApp() {
         ) : tab === 'home' ? (
           <HomeScreen go={onNav} openAd={openAd} openSettings={openSettings} />
         ) : tab === 'spend' ? (
-          <TransactionsScreen />
-        ) : tab === 'bills' ? (
-          <BillsScreen />
+          <SpendScreen />
+        ) : tab === 'credit' ? (
+          <CreditScreen />
         ) : tab === 'rewards' ? (
           <RewardsScreen openAd={openAd} />
         ) : (

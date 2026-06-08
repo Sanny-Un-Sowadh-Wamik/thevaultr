@@ -12,7 +12,7 @@ import { t } from '@/lib/i18n';
 type Sort = 'recent' | 'high' | 'low';
 type Type = 'all' | 'income' | 'expense';
 
-export function TransactionsScreen() {
+export function TransactionsScreen({ embedded = false }: { embedded?: boolean } = {}) {
   const { txns } = useVaultr();
   const [q, setQ] = useState('');
   const [chip, setChip] = useState('All');
@@ -56,9 +56,9 @@ export function TransactionsScreen() {
   const reset = () => { setSort('recent'); setType('all'); setMinAmt(0); };
 
   return (
-    <div className="screen-pad">
+    <div className={embedded ? '' : 'screen-pad'}>
       <div className="scr-head">
-        <span className="scr-title">{t('Transactions')}</span>
+        {embedded ? <span style={{ flex: 1 }} /> : <span className="scr-title">{t('Transactions')}</span>}
         <button className={`icon-btn ${advanced ? 'accent' : ''}`} aria-label="Filter" onClick={() => setSheet(true)} style={{ position: 'relative' }}>
           <SlidersHorizontal size={19} />
           {advanced && <span style={{ position: 'absolute', top: 6, right: 6, width: 7, height: 7, borderRadius: '50%', background: 'var(--accent)' }} />}

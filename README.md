@@ -1,93 +1,87 @@
 # Vaultr
 
-**Smart finance, rewarded.** An interactive, fully-working prototype of the Vaultr personal-finance app — built in Next.js 14 from the MVP plan and the dark-premium mockup.
+**Smart finance, rewarded.** An interactive, fully-working prototype of the Vaultr
+personal-finance app — built in **Next.js 14** from the MVP plan and the
+dark-premium mockup.
 
-Vaultr lets Australians track spending, sync banks, manage bills, and **earn coins by watching rewarded ads** — redeemable for a free Premium month or AU gift cards.
+Vaultr helps Australians track spending, sync banks, manage bills, watch their
+credit, and **earn coins by watching ads** — redeemable for a free Premium month
+or AU gift cards. It's a real, stateful app (not a static mockup): the coin
+economy, redemptions, theming, and personalisation all work and persist.
 
-![Dark premium · lime accent · mobile-first](app/icon.svg)
+## Highlights
 
-## What works (this is a real app, not a static mockup)
+- **Onboarding** — 12-screen flow: splash → 3 intro slides → login/signup → email OTP → PIN → choose plan → CDR consent → bank connect → success.
+- **Light & dark themes** — every UI colour is a CSS token (`:root` / `[data-theme="light"]`); the Settings toggle flips the whole app. No hardcoded colours.
+- **Currency & language** — live currency conversion + locale formatting (AUD/USD/EUR/GBP/INR/JPY) and a `t()` translation layer (EN/ES/FR/HI).
+- **Interactive home chart** — drag-to-scrub balance trend with range tabs (1W/1M/3M/1Y) and animated High/Low/Average stats; a period dropdown (Today/Week/Month/Year) drives the spending donut.
+- **AI Advisor (Coach)** — a professional, data-grounded financial advisor (budgeting, savings rate, emergency fund, debt, investing, super) that declines non-financial questions.
+- **Credit health** — Equifax-style 0–1200 score gauge, score trend, impact factors and improvement tips.
+- **Verified cashback** — the Deals feed is sourced via **Apify** from trusted AU networks only and ranked by the user's spending (an optional Claude pass filters scams).
 
-| Screen | Interactive behaviour |
+## Screens (bottom nav)
+
+| Tab | What's there |
 | --- | --- |
-| **Home** | Count-up balance, hide-balance toggle, animated spending donut, live "coins → Premium" progress |
-| **Spend** | Live search + category filter chips, transactions grouped by day, running net total |
-| **Bills** | Budget-usage ring, overspending alert, due-soon list with paid toggles, **add-bill sheet** (respects tier limits) |
-| **Coins** | **Rewarded-ad flow** with countdown → +10 coins (100/day cap enforced), milestones, **redeem → unlocks Premium** |
-| **Deals** | Cashback feed with category filters + savings-rate finder (tier-gated, per the plan) |
-| **Settings** | Profile + tier badge, account/preference toggles, live rewards credit, upgrade & sign-out |
+| **Home** | Count-up balance + hide toggle, interactive trend chart, animated stats, spending donut with period dropdown, AI recommendations, an auto-playing rewarded ad slot |
+| **Spend** | Merged **Transactions** (live search/filter/sort) + **Bills** (budget ring, overspend alerts, due-soon, editable budget goals) |
+| **Credit** | Credit-health score, trend, factors, tips |
+| **Rewards** | **Earn** (coins, boost, streak, 65/35 split, milestones, referral) + **Deals** (verified cashback) |
+| **Coach** | AI financial advisor (Premium) |
+| _Settings_ | Profile, Security & Privacy (banks/2FA/CDR), currency, language, dark mode, upgrade |
 
-State is held in a React context and **persisted to `localStorage`**, so coins, bills and tier survive a refresh.
+## Monetisation model
 
-## The coin economy (faithful to the MVP plan)
-
-- **+10 coins** per completed rewarded ad
-- **100-coin daily cap** (max 10 ads/day) — enforced in the store, not the UI
-- **3,000 coins → 1 free Premium month**; 5,000 / 10,000 → $5 / $10 gift cards
-- Reward "verified server-side" messaging mirrors the planned AdMob SSV flow
-
-## Tech
-
-- **Next.js 14** (App Router) + **TypeScript** (strict)
-- **lucide-react** icons; hand-crafted token-driven CSS (no UI framework)
-- Mobile-first: phone frame on desktop, edge-to-edge on real devices
+- **Rewarded ads** — the deliberate "Watch a rewarded ad" pays **+10 coins** (max 10/day, 100-coin daily cap).
+- **Inline auto-ad** — a 15s banner on Home/Rewards that plays in place and pays **0.5 coins/spot**. It's **view-gated**: scroll it off-screen or leave the tab and the timer pauses (no credit unless you watch). Hidden for Premium.
+- **Boost** — auto-plays rewarded videos back-to-back until the daily cap.
+- **Daily streak** — first ad each day extends a streak and grants a bonus.
+- **Revenue split** — a transparent **65% to the user / 35% to Vaultr** bar.
+- **Premium** — `$4.99/mo` (or pay with coins): **2× coins**, no ads, and unlocks **Coach** + **Deals**.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-```
-
-```bash
 npm run build && npm run start   # production
 ```
+
+The app starts on onboarding (fresh `localStorage`); tap **Skip** to jump into the app. State persists under `localStorage["vaultr_state_v4"]`.
+
+### Optional live integrations (`vaultr/.env.local`)
+
+| Env var | Effect |
+| --- | --- |
+| `APIFY_TOKEN` | `/api/cashback` re-fetches live "up to X%" rates from trusted sources via the Apify REST API |
+| `ANTHROPIC_API_KEY` | Adds a Claude pass that flags/removes any non-trustworthy cashback source |
+
+Without keys, the Deals feed serves a verified catalog (already Apify-sourced) restricted to the trusted-network allowlist.
 
 ## Structure
 
 ```
 app/
-  layout.tsx        # root layout + metadata + provider
-  page.tsx          # phone shell, screen router, ad-claim → coin-burst flow
-  globals.css       # design tokens, animations, all component styling
-  icon.svg          # favicon (lime "V")
-app/
-  api/cashback/     # route: Apify live-fetch + Claude scam-filter + verified fallback
+  layout.tsx · page.tsx     # provider + Splash→Onboarding→App gate
+  globals.css               # design tokens (light/dark), animations, all styling
+  api/cashback/route.ts     # Apify fetch + Claude scam-filter + verified fallback
 lib/
-  types.ts          # domain types
-  data.ts           # AU seed data (transactions, bills, coin rules)
-  store.tsx         # React context: coin economy, budgets, theme, persistence
-  i18n.ts           # currency (FX + locale) + language (t())
-  coach.ts          # expense-only AI assistant engine (guardrailed)
-  cashback.ts       # trusted networks, verified offers, spend-based ranking
+  types.ts · data.ts        # domain types + AU seed data
+  store.tsx                 # React context: coins, boost, streak, budgets, theme, persistence
+  i18n.ts                   # currency (FX + locale) + language (t())
+  coach.ts                  # professional financial-advisor engine
+  cashback.ts               # trusted networks, verified offers, spend-based ranking
 components/
-  StatusBar, BottomNav, Toasts, WatchAdModal, Icon, Chart, Portal, ui
-  screens/          # Home, Transactions, Bills, Rewards(Earn+Deals), Coach, Settings
-  onboarding/       # 12-step flow (intro, auth, setup, CDR consent)
-```
-
-## Cashback: authentic-only, sourced via Apify
-
-The Deals tab (`Rewards → Deals`) shows cashback **only from vetted Australian
-networks** (Cashrewards, ShopBack, Kickback, Boost Your Super, Grow My Money —
-per Canstar's independent review, fetched live via Apify's RAG Web Browser).
-Offers are **ranked by the user's spending** (`lib/cashback.ts`) — a clothes
-spender sees Fashion first, a foodie sees Dining/Groceries first.
-
-The `/api/cashback` route degrades gracefully:
-
-| Env var | Effect |
-| --- | --- |
-| _(none)_ | Serves the verified catalog (already Apify-sourced), trusted-allowlist only |
-| `APIFY_TOKEN` | Re-fetches live "up to X%" rates from trusted sources via the Apify API |
-| `ANTHROPIC_API_KEY` | Adds a Claude pass that flags/removes any non-trustworthy source |
-
-```bash
-# optional — enable the live paths
-echo "APIFY_TOKEN=apify_api_xxx"        >> .env.local
-echo "ANTHROPIC_API_KEY=sk-ant-xxx"     >> .env.local
+  StatusBar · BottomNav · Toasts · WatchAdModal · InlineAd · AdSlot · StreakBar
+  Chart · Donut/Ring/Progress (ui) · Icon · Portal · PremiumLock · NotificationsSheet
+  screens/                  # Home, Spend, Transactions, Bills, Credit, Rewards, Coach, Settings
+  onboarding/               # splash, intro carousel, auth, setup, CDR consent
 ```
 
 ## Scope note
 
-This prototype implements the **front-end + interaction model** of the [Vaultr MVP plan](../vaultr_mvp_plan.docx). Production integrations from the plan — Basiq (open banking), AdMob SSV, Stripe/Apple IAP, Supabase, Apify scrapers, Tremendous gift cards — are represented with realistic local simulations and clearly-named seams, ready to wire to live services.
+This prototype implements the **front-end + interaction model** of the
+[Vaultr MVP plan](../vaultr_mvp_plan.docx). Production integrations — Basiq
+(open banking), AdMob SSV, Stripe/Apple IAP, Supabase, Tremendous gift cards —
+are realistic local simulations with clearly-named seams. Apify cashback and the
+Claude advisor/scam-filter are wired to real APIs behind env vars.

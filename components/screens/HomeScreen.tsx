@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell, ArrowDownLeft, ArrowUpRight, Eye, EyeOff, Coins, Sparkles,
-  AlertTriangle, Landmark, ChevronRight, Target,
+  AlertTriangle, Landmark, ChevronRight, ChevronDown, Target,
 } from 'lucide-react';
 import { useVaultr } from '@/lib/store';
-import { SUMMARY, SPEND, USER, MILESTONES, BEST_RATE, C } from '@/lib/data';
-import { fmt, Donut } from '@/components/ui';
+import { SUMMARY, USER, MILESTONES, BEST_RATE, C, SPEND_PERIODS, SPEND_PERIOD_KEYS } from '@/lib/data';
+import { fmt, Donut, coinStr } from '@/components/ui';
 import { TrendChart } from '@/components/Chart';
 import { NotificationsSheet } from '@/components/NotificationsSheet';
 import { InlineAd } from '@/components/InlineAd';
@@ -71,7 +71,10 @@ export function HomeScreen({ go, openAd, openSettings }: { go: (t: TabId) => voi
   const [range, setRange] = useState<Range>('1M');
   const [scrub, setScrub] = useState<number | null>(null);
   const [notif, setNotif] = useState(false);
+  const [period, setPeriod] = useState<string>('month');
+  const [periodOpen, setPeriodOpen] = useState(false);
   const bal = useCountUp(SUMMARY.balance, !hidden);
+  const sp = SPEND_PERIODS[period];
 
   const trend = useMemo(() => series(range), [range]);
   const periodChange = ((trend.values[trend.values.length - 1] - trend.values[0]) / trend.values[0]) * 100;
@@ -172,16 +175,32 @@ export function HomeScreen({ go, openAd, openSettings }: { go: (t: TabId) => voi
         </div>
       </div>
 
-      {/* spending donut */}
+      {/* spending donut + period dropdown */}
       <div className="card card-pad">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <span style={{ fontSize: 14, fontWeight: 600 }}>{t('Spending overview')}</span>
-          <span style={{ fontSize: 11.5, color: 'var(--t2)' }}>{t('This month')} ▾</span>
+          <div style={{ position: 'relative' }}>
+            <button onClick={() => setPeriodOpen((o) => !o)} style={{ fontSize: 11.5, color: 'var(--t2)', display: 'flex', alignItems: 'center', gap: 3 }}>
+              {sp.label} <ChevronDown size={13} style={{ transform: periodOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+            </button>
+            {periodOpen && (
+              <>
+                <div onClick={() => setPeriodOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 40 }} />
+                <div className="dropdown">
+                  {SPEND_PERIOD_KEYS.map((k) => (
+                    <button key={k} className={`dropdown-item ${k === period ? 'on' : ''}`} onClick={() => { setPeriod(k); setPeriodOpen(false); }}>
+                      {SPEND_PERIODS[k].label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Donut slices={SPEND} size={96} label="Total" value={fmt(SUMMARY.expense)} />
+          <Donut key={period} slices={sp.slices} size={96} label="Total" value={fmt(sp.total, { cents: period === 'today' || period === 'week' })} />
           <div className="legend">
-            {SPEND.map((s) => (
+            {sp.slices.map((s) => (
               <div className="legend-row" key={s.name}>
                 <span className="lg-name"><span className="dot" style={{ background: s.color }} />{s.name}</span>
                 <span style={{ fontWeight: 600 }}>{s.pct}%</span>
@@ -199,7 +218,7 @@ export function HomeScreen({ go, openAd, openSettings }: { go: (t: TabId) => voi
         <div className="banner banner-lime" style={{ justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--lime)', display: 'flex', alignItems: 'center', gap: 5 }}>
-              <Coins size={14} /> {coins.toLocaleString()} coins — {premiumPct}% to Premium
+              <Coins size={14} /> {coinStr(coins)} coins — {premiumPct}% to Premium
             </div>
             <div style={{ fontSize: 11, color: 'var(--t2)', marginTop: 2 }}>Watch {adsToPremium} more ads to earn a free month</div>
           </div>
@@ -251,7 +270,7 @@ function Recommendations({ go, openAd, tier, adsToPremium, budgets }: { go: (t: 
       icon: <AlertTriangle size={16} />, tint: C.red,
       title: `Rein in ${over.name}`,
       sub: `${fmt(over.spent - over.budget)} over budget — tighten the goal`,
-      cta: 'Adjust', action: () => go('bills'),
+      cta: 'Adjust', action: () => go('spend'),
     });
   }
   recs.push({

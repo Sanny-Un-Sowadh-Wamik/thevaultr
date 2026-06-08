@@ -38,6 +38,70 @@ export const SPEND: SpendSlice[] = [
   { name: 'Other', pct: 7, color: C.blue },
 ];
 
+// Spending overview by period (drives the Home dropdown).
+export const SPEND_PERIODS: Record<string, { label: string; total: number; slices: SpendSlice[] }> = {
+  today: {
+    label: 'Today',
+    total: 84.1,
+    slices: [
+      { name: 'Food & Dining', pct: 42, color: C.teal },
+      { name: 'Transport', pct: 26, color: C.orange },
+      { name: 'Shopping', pct: 16, color: C.purple },
+      { name: 'Entertainment', pct: 10, color: C.red },
+      { name: 'Other', pct: 6, color: C.blue },
+    ],
+  },
+  week: {
+    label: 'This week',
+    total: 421.3,
+    slices: [
+      { name: 'Food & Dining', pct: 30, color: C.teal },
+      { name: 'Transport', pct: 20, color: C.orange },
+      { name: 'Housing', pct: 18, color: C.lime },
+      { name: 'Shopping', pct: 16, color: C.purple },
+      { name: 'Entertainment', pct: 9, color: C.red },
+      { name: 'Other', pct: 7, color: C.blue },
+    ],
+  },
+  month: { label: 'This month', total: 847, slices: SPEND },
+  year: {
+    label: 'This year',
+    total: 10164,
+    slices: [
+      { name: 'Housing', pct: 38, color: C.lime },
+      { name: 'Food & Dining', pct: 22, color: C.teal },
+      { name: 'Transport', pct: 14, color: C.orange },
+      { name: 'Shopping', pct: 9, color: C.purple },
+      { name: 'Entertainment', pct: 8, color: C.red },
+      { name: 'Other', pct: 9, color: C.blue },
+    ],
+  },
+};
+export const SPEND_PERIOD_KEYS = ['today', 'week', 'month', 'year'] as const;
+
+// Credit health (Equifax AU style, 0–1200).
+export const CREDIT = {
+  score: 742,
+  band: 'Very good',
+  min: 0,
+  max: 1200,
+  change: 18,
+  updated: '2 days ago',
+  factors: [
+    { name: 'Payment history', status: 'On time, 24 mo', impact: 'High impact', pct: 95, color: C.lime },
+    { name: 'Credit utilisation', status: '28% of limit used', impact: 'High impact', pct: 72, color: C.orange },
+    { name: 'Credit age', status: '6y 4m average', impact: 'Medium', pct: 80, color: C.teal },
+    { name: 'Recent enquiries', status: '2 in last 12 mo', impact: 'Medium', pct: 85, color: C.lime },
+    { name: 'Credit mix', status: '3 account types', impact: 'Low', pct: 78, color: C.blue },
+  ],
+  tips: [
+    'Keep card balances under 30% of your limit to lift utilisation.',
+    'Avoid new credit applications for ~3 months before a big loan.',
+    'Pay the AGL Energy bill on time — on-time payments protect your score.',
+  ],
+  history: [688, 702, 710, 705, 718, 724, 742],
+};
+
 export const TXNS: Txn[] = [
   { id: 't1', merchant: 'Woolworths', category: 'Groceries', amount: -43.2, type: 'expense', icon: 'cart', time: '10:14am', group: 'Today' },
   { id: 't2', merchant: 'Uber', category: 'Transport', amount: -12.4, type: 'expense', icon: 'car', time: '8:32am', group: 'Today' },

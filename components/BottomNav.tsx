@@ -1,14 +1,14 @@
 'use client';
 
-import { Home, ArrowLeftRight, Bell, Gift, Sparkles } from 'lucide-react';
+import { Home, ArrowLeftRight, Gauge, Gift, Sparkles } from 'lucide-react';
 import { t } from '@/lib/i18n';
 
-export type TabId = 'home' | 'spend' | 'bills' | 'rewards' | 'coach';
+export type TabId = 'home' | 'spend' | 'credit' | 'rewards' | 'coach';
 
 const TABS: { id: TabId; label: string; icon: typeof Home }[] = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'spend', label: 'Spend', icon: ArrowLeftRight },
-  { id: 'bills', label: 'Bills', icon: Bell },
+  { id: 'credit', label: 'Credit', icon: Gauge },
   { id: 'rewards', label: 'Rewards', icon: Gift },
   { id: 'coach', label: 'Coach', icon: Sparkles },
 ];

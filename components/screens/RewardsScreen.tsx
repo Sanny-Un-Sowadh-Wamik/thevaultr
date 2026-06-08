@@ -7,9 +7,10 @@ import {
 } from 'lucide-react';
 import { useVaultr, MILESTONES } from '@/lib/store';
 import { COIN_RULES, BEST_RATE, USER } from '@/lib/data';
-import { Progress, fmt } from '@/components/ui';
+import { Progress, fmt, coinStr } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { AdSlot } from '@/components/AdSlot';
+import { InlineAd } from '@/components/InlineAd';
 import { PremiumLock } from '@/components/PremiumLock';
 import { StreakBar } from '@/components/StreakBar';
 import { t } from '@/lib/i18n';
@@ -78,7 +79,7 @@ function EarnTab({ openAd }: { openAd: () => void }) {
       {/* hero */}
       <div style={{ margin: '0 14px 12px', padding: '22px 16px', background: 'var(--lime-bg)', border: '1px solid var(--lime-bg2)', borderRadius: 'var(--r-xl)', textAlign: 'center' }}>
         <Coins size={28} style={{ color: 'var(--lime)' }} />
-        <div style={{ fontSize: 42, fontWeight: 600, margin: '6px 0 2px', letterSpacing: '-0.02em' }}>{coins.toLocaleString()}</div>
+        <div style={{ fontSize: 42, fontWeight: 600, margin: '6px 0 2px', letterSpacing: '-0.02em' }}>{coinStr(coins)}</div>
         <div style={{ fontSize: 12, color: 'var(--t2)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
           {t('coins available')}
           {coinMultiplier > 1 && <span className="pill" style={{ background: 'var(--accent)', color: 'var(--ink)' }}>2× Premium</span>}
@@ -93,6 +94,9 @@ function EarnTab({ openAd }: { openAd: () => void }) {
           </div>
         </div>
       </div>
+
+      {/* auto-playing ad — runs in its own space, just above the streak */}
+      <InlineAd />
 
       {/* daily streak */}
       <StreakBar />
@@ -126,9 +130,6 @@ function EarnTab({ openAd }: { openAd: () => void }) {
               <Play size={14} /> Watch
             </button>
           </div>
-
-          {/* passive ad space (hidden for premium) */}
-          <AdSlot compact />
         </>
       ) : (
         <>
@@ -173,7 +174,7 @@ function EarnTab({ openAd }: { openAd: () => void }) {
                 <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Ico size={13} style={{ color: m.color }} /> {m.label}
                 </span>
-                <span style={{ color: m.color, fontWeight: 600 }}>{Math.min(coins, m.cost).toLocaleString()} / {m.cost.toLocaleString()}</span>
+                <span style={{ color: m.color, fontWeight: 600 }}>{coinStr(Math.min(coins, m.cost))} / {m.cost.toLocaleString()}</span>
               </div>
               <Progress pct={pct} color={m.color} />
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 7 }}>
@@ -218,7 +219,7 @@ function EarnTab({ openAd }: { openAd: () => void }) {
               <div className="row-t1">{h.label}</div>
               <div className="row-t2">{h.when}</div>
             </div>
-            <span className="amt" style={{ color: h.delta > 0 ? 'var(--lime)' : 'var(--red)' }}>{h.delta > 0 ? '+' : ''}{h.delta.toLocaleString()}</span>
+            <span className="amt" style={{ color: h.delta > 0 ? 'var(--lime)' : 'var(--red)' }}>{h.delta > 0 ? '+' : ''}{coinStr(h.delta)}</span>
           </div>
         ))}
       </div>
@@ -274,6 +275,9 @@ function DealsTab({ refreshTick, goEarn }: { refreshTick: number; goEarn: () => 
           </div>
         </div>
       </div>
+
+      {/* auto-playing ad */}
+      <InlineAd />
 
       {/* rate finder */}
       <div className="banner" style={{ background: 'var(--s1)', border: '1px solid var(--bd)', justifyContent: 'space-between' }}>

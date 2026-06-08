@@ -1064,6 +1064,40 @@ input {
   color: var(--lime);
 }
 
+/* dropdown menu (e.g. spending-overview period) */
+.dropdown {
+  position: absolute;
+  top: 26px;
+  right: 0;
+  z-index: 41;
+  background: var(--elev);
+  border: 1px solid var(--bd2);
+  border-radius: var(--r-md);
+  box-shadow: var(--card-shadow);
+  padding: 5px;
+  min-width: 132px;
+  animation: popIn 0.16s var(--ease) both;
+}
+.dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 12.5px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--t2);
+  transition: background 0.12s;
+}
+.dropdown-item:hover {
+  background: var(--s2);
+  color: var(--tx);
+}
+.dropdown-item.on {
+  background: var(--lime-bg);
+  color: var(--lime);
+  font-weight: 600;
+}
+
 /* skeleton loaders */
 .sk-line {
   height: 10px;
@@ -1148,13 +1182,12 @@ input {
   display: flex;
   align-items: center;
   gap: 11px;
-  margin: 0 14px 12px;
+  margin: 7px 14px 12px;
   padding: 11px 12px;
   background: var(--s1);
   border: 1px solid var(--bd);
   border-radius: var(--r-md);
   position: relative;
-  overflow: hidden;
 }
 .ia-thumb {
   width: 38px;

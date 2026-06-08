@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useVaultr } from '@/lib/store';
 import { USER, SUMMARY, MILESTONES } from '@/lib/data';
-import { fmt } from '@/components/ui';
+import { fmt, coinStr } from '@/components/ui';
 import { Portal } from '@/components/Portal';
 import { t, CURRENCIES, CURRENCY_CODES, LANGUAGES } from '@/lib/i18n';
 
@@ -52,7 +52,7 @@ export function SettingsScreen({ onClose, openAd }: { onClose: () => void; openA
           </div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, borderTop: '1px solid var(--bd)', paddingTop: 14 }}>
-          <Stat label="Coins" value={coins.toLocaleString()} />
+          <Stat label="Coins" value={coinStr(coins)} />
           <Stat label="Saved / mo" value={fmt(savings)} />
           <Stat label="Member" value={USER.memberSince} />
         </div>
@@ -80,7 +80,7 @@ export function SettingsScreen({ onClose, openAd }: { onClose: () => void; openA
           <span style={{ width: 42, height: 42, borderRadius: 12, background: 'var(--accent)', display: 'grid', placeItems: 'center', flexShrink: 0 }}><Coins size={20} style={{ color: 'var(--ink)' }} /></span>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 11.5, color: 'var(--t2)' }}>Your coins</div>
-            <div style={{ fontSize: 22, fontWeight: 600 }}>{coins.toLocaleString()} <span style={{ fontSize: 12, color: 'var(--t2)', fontWeight: 400 }}>pts</span></div>
+            <div style={{ fontSize: 22, fontWeight: 600 }}>{coinStr(coins)} <span style={{ fontSize: 12, color: 'var(--t2)', fontWeight: 400 }}>pts</span></div>
             <div style={{ fontSize: 11, color: 'var(--t2)', marginTop: 1 }}>≈ {fmt(credit, { cents: true })} subscription credit</div>
           </div>
         </div>
@@ -202,7 +202,9 @@ const SLIDES = [
 ];
 
 function UpgradeSheet({ onClose }: { onClose: () => void }) {
-  const { upgrade } = useVaultr();
+  const { upgrade, coins, redeem } = useVaultr();
+  const premium = MILESTONES[0];
+  const canRedeem = coins >= premium.cost;
   const [i, setI] = useState(0);
   const [annual, setAnnual] = useState(true);
   const drag = useRef<{ x: number } | null>(null);
@@ -258,6 +260,9 @@ function UpgradeSheet({ onClose }: { onClose: () => void }) {
 
         <button className="ob-btn" onClick={() => { upgrade(); onClose(); }}>
           Start Premium · ${price}/mo
+        </button>
+        <button className="ob-btn ghost" disabled={!canRedeem} onClick={() => { if (redeem(premium)) onClose(); }} style={{ marginTop: 10 }}>
+          <Coins size={15} /> {canRedeem ? `Pay with ${premium.cost.toLocaleString()} coins` : `${coinStr(premium.cost - coins)} more coins to unlock`}
         </button>
         <div style={{ textAlign: 'center', fontSize: 10.5, color: 'var(--t3)', marginTop: 10 }}>
           {annual ? 'Billed $47.88/year · cancel anytime' : 'Cancel anytime · 7-day free trial'}

@@ -9,6 +9,11 @@ export function fmt(n: number, opts: { cents?: boolean; sign?: boolean } = {}) {
   return money(n, opts);
 }
 
+/** Coin/points formatter — shows up to 1 decimal (ads can pay 0.5). */
+export function coinStr(n: number) {
+  return n.toLocaleString('en-US', { maximumFractionDigits: 1 });
+}
+
 /** Animated multi-segment donut. */
 export function Donut({
   slices,

@@ -12,7 +12,7 @@ let mid = 0;
 export function CoachScreen() {
   const { txns, bills, budgets, coins, tier } = useVaultr();
   const [msgs, setMsgs] = useState<Msg[]>([
-    { id: mid++, role: 'bot', text: "Hi! I'm your Vaultr money coach 👋  Ask me anything about your spending, budgets, bills or savings." },
+    { id: mid++, role: 'bot', text: "Hello — I'm your Vaultr financial advisor. I give grounded, professional guidance using your real numbers: budgeting, savings rate, emergency fund, debt and investing. What would you like to review?" },
   ]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
@@ -42,9 +42,9 @@ export function CoachScreen() {
       <div className="coach-head">
         <span className="coach-av"><Sparkles size={17} /></span>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14.5, fontWeight: 600 }}>Vaultr Coach</div>
+          <div style={{ fontSize: 14.5, fontWeight: 600 }}>Vaultr Advisor</div>
           <div style={{ fontSize: 11, color: 'var(--lime)', display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--lime)' }} /> Online · expenses only
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--lime)' }} /> Online · professional guidance
           </div>
         </div>
         <ShieldCheck size={18} style={{ color: 'var(--t3)' }} />

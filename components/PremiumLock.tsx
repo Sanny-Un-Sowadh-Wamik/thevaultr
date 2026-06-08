@@ -2,6 +2,7 @@
 
 import { Sparkles, Tag, Crown, Check, Coins } from 'lucide-react';
 import { useVaultr, MILESTONES } from '@/lib/store';
+import { coinStr } from '@/components/ui';
 
 const COPY = {
   coach: {
@@ -51,7 +52,7 @@ export function PremiumLock({ variant }: { variant: 'coach' | 'deals' }) {
           style={{ marginTop: 10 }}
         >
           <Coins size={15} />
-          {canRedeem ? 'Unlock free with 3,000 coins' : `${short.toLocaleString()} coins to unlock free`}
+          {canRedeem ? 'Unlock free with 3,000 coins' : `${coinStr(short)} coins to unlock free`}
         </button>
         <div style={{ textAlign: 'center', fontSize: 10.5, color: 'var(--t3)', marginTop: 12 }}>
           Keep earning coins on the Earn tab — they pay for Premium.
